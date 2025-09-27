@@ -21,13 +21,23 @@ public class FreezyNetworking : MonoBehaviour
     {
         client?.Update();
     }
+    public void SendGameData()
+    {
+        Message message = Message.Create(MessageSendMode.Reliable, 1);
+        message.AddString(CurrentGame.data);
+        client.Send(message);
+    }
     public void ConnectGame()
     {
         var address = $"127.0.0.1:{port}";
 
         client = new Client();
         client.Connect(address, 10);
-        client.ClientConnected += (a, e) => print(client.IsConnected);
+        client.ClientConnected += (a, e) =>
+        {
+            print(client.IsConnected);
+            SendGameData();
+        };
     }
 }
 

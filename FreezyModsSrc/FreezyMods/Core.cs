@@ -30,9 +30,20 @@ namespace FreezyMods
             server?.Update();
         }
 
+        [MessageHandler(1)]
+        internal static void HandleReceivedJoinMessage(ushort clientId, Message message) {
+            Singleton.server.TryGetClient(clientId, out var connection);
+            Singleton.LoggerInstance.Msg(connection);
+            if (message.GetString() != Singleton.CurrentGame.data) {
+
+                Singleton.server.Disconnect(connection, DisconnectReason.ConnectionRejected);
+                Singleton.LoggerInstance.Msg($"Disconnected: {connection}, Game did not match");
+            }
+        }
+
         private void StartServer() {
             server = new Server();
-            server.Start(port, 1);
+            server.Start(port, 1, 0);
             LoggerInstance.Msg(server.IsRunning);
         }
     }
